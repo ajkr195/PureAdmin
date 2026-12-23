@@ -3,7 +3,7 @@ PureAdmin - Bootstrap 5.3 based open source Admin Dasshboard with ligh/dark and 
 
 <h4> Palette </h4>
 
-![springbootrocks](https://github.com/ajkr195/PureAdmin/blob/main/Palette.JPG)
+![springbootrocks](https://github.com/ajkr195/PureAdmin/blob/main/Palette.jpg)
 
 <h4> DarkMode </h4>
 
