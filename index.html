@@ -1,0 +1,1662 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PureAdmin — Modern Bootstrap 5.3 Admin Dashboard</title>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Bootstrap 5.3.3 CSS & Bootstrap Icons 1.11.3 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+
+  <!-- Pre-paint Theme & Color Guard (Prevents white-background flicker on reload) -->
+  <script>
+    (function () {
+      const savedMode = localStorage.getItem('pure_theme_mode') || 'light';
+      const savedPreset = localStorage.getItem('pure_theme_preset') || 'indigo';
+      document.documentElement.setAttribute('data-bs-theme', savedMode);
+      document.documentElement.setAttribute('data-pure-theme', savedPreset);
+      // Disable transitions briefly during initial paint
+      document.documentElement.classList.add('pure-preload');
+      window.addEventListener('DOMContentLoaded', () => {
+        requestAnimationFrame(() => {
+          document.documentElement.classList.remove('pure-preload');
+        });
+      });
+    })();
+  </script>
+
+  <style>
+    /* =====================================================================
+       1. THEME PRESETS (Overrides Bootstrap 5.3 CSS Custom Properties)
+       ===================================================================== */
+    :root,
+    [data-pure-theme="indigo"] {
+      --pure-primary: #4f46e5;
+      --pure-primary-rgb: 79, 70, 229;
+      --pure-primary-hover: #4338ca;
+      --pure-secondary-accent: #818cf8;
+      --pure-gradient: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+    }
+    [data-pure-theme="emerald"] {
+      --pure-primary: #059669;
+      --pure-primary-rgb: 5, 150, 105;
+      --pure-primary-hover: #047857;
+      --pure-secondary-accent: #34d399;
+      --pure-gradient: linear-gradient(135deg, #059669 0%, #0d9488 100%);
+    }
+    [data-pure-theme="sunset"] {
+      --pure-primary: #ea580c;
+      --pure-primary-rgb: 234, 88, 12;
+      --pure-primary-hover: #c2410c;
+      --pure-secondary-accent: #fb923c;
+      --pure-gradient: linear-gradient(135deg, #ea580c 0%, #e11d48 100%);
+    }
+    [data-pure-theme="rose"] {
+      --pure-primary: #e11d48;
+      --pure-primary-rgb: 225, 29, 72;
+      --pure-primary-hover: #be123c;
+      --pure-secondary-accent: #fb7185;
+      --pure-gradient: linear-gradient(135deg, #e11d48 0%, #9333ea 100%);
+    }
+    [data-pure-theme="ocean"] {
+      --pure-primary: #0891b2;
+      --pure-primary-rgb: 8, 145, 178;
+      --pure-primary-hover: #0e7490;
+      --pure-secondary-accent: #22d3ee;
+      --pure-gradient: linear-gradient(135deg, #0891b2 0%, #2563eb 100%);
+    }
+    [data-pure-theme="purple"] {
+      --pure-primary: #7c3aed;
+      --pure-primary-rgb: 124, 58, 237;
+      --pure-primary-hover: #6d28d9;
+      --pure-secondary-accent: #a78bfa;
+      --pure-gradient: linear-gradient(135deg, #7c3aed 0%, #db2777 100%);
+    }
+    [data-pure-theme="slate"] {
+      --pure-primary: #334155;
+      --pure-primary-rgb: 51, 65, 85;
+      --pure-primary-hover: #1e293b;
+      --pure-secondary-accent: #64748b;
+      --pure-gradient: linear-gradient(135deg, #334155 0%, #0f172a 100%);
+    }
+    [data-bs-theme="dark"][data-pure-theme="slate"] {
+      --pure-primary: #94a3b8;
+      --pure-primary-rgb: 148, 163, 184;
+      --pure-primary-hover: #cbd5e1;
+      --pure-secondary-accent: #64748b;
+      --pure-gradient: linear-gradient(135deg, #475569 0%, #1e293b 100%);
+    }
+
+    /* Map custom tokens into Bootstrap's native variables */
+    :root {
+      --bs-font-sans-serif: 'Inter', system-ui, -apple-system, sans-serif;
+      --bs-primary: var(--pure-primary);
+      --bs-primary-rgb: var(--pure-primary-rgb);
+      --bs-link-color: var(--pure-primary);
+      --bs-link-hover-color: var(--pure-primary-hover);
+      --bs-link-color-rgb: var(--pure-primary-rgb);
+      --pure-sidebar-width: 260px;
+      --pure-navbar-height: 64px;
+      --pure-surface-bg: #f4f6fa;
+      --pure-card-bg: #ffffff;
+      --pure-border-color: rgba(15, 23, 42, 0.08);
+    }
+
+    [data-bs-theme="dark"] {
+      --pure-surface-bg: #0f172a;
+      --pure-card-bg: #1e293b;
+      --pure-border-color: rgba(255, 255, 255, 0.08);
+      --bs-body-bg: var(--pure-surface-bg);
+      --bs-body-color: #e2e8f0;
+    }
+
+    .pure-preload * {
+      transition: none !important;
+    }
+
+    /* Dynamic Bootstrap Button & Form Overrides */
+    .btn-primary {
+      --bs-btn-bg: var(--pure-primary);
+      --bs-btn-border-color: var(--pure-primary);
+      --bs-btn-hover-bg: var(--pure-primary-hover);
+      --bs-btn-hover-border-color: var(--pure-primary-hover);
+      --bs-btn-active-bg: var(--pure-primary-hover);
+      --bs-btn-active-border-color: var(--pure-primary-hover);
+      --bs-btn-focus-shadow-rgb: var(--pure-primary-rgb);
+    }
+    .btn-outline-primary {
+      --bs-btn-color: var(--pure-primary);
+      --bs-btn-border-color: var(--pure-primary);
+      --bs-btn-hover-bg: var(--pure-primary);
+      --bs-btn-hover-border-color: var(--pure-primary);
+      --bs-btn-active-bg: var(--pure-primary);
+      --bs-btn-active-border-color: var(--pure-primary);
+      --bs-btn-focus-shadow-rgb: var(--pure-primary-rgb);
+    }
+    .form-control:focus,
+    .form-select:focus {
+      border-color: rgba(var(--pure-primary-rgb), 0.55);
+      box-shadow: 0 0 0 0.22rem rgba(var(--pure-primary-rgb), 0.18);
+    }
+    .progress-bar {
+      background-color: var(--pure-primary);
+    }
+    .pagination {
+      --bs-pagination-active-bg: var(--pure-primary);
+      --bs-pagination-active-border-color: var(--pure-primary);
+      --bs-pagination-color: var(--bs-body-color);
+      --bs-pagination-hover-color: var(--pure-primary);
+      --bs-pagination-focus-box-shadow: 0 0 0 0.2rem rgba(var(--pure-primary-rgb), 0.2);
+    }
+    .dropdown-item.active,
+    .dropdown-item:active {
+      background-color: var(--pure-primary);
+    }
+
+    /* =====================================================================
+       2. LAYOUT & NAVIGATION
+       ===================================================================== */
+    body {
+      background-color: var(--pure-surface-bg);
+      overflow-x: hidden;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .pure-wrapper {
+      display: flex;
+      flex: 1 0 auto;
+      min-height: 100vh;
+    }
+
+    /* Desktop Sidebar */
+    .pure-sidebar {
+      width: var(--pure-sidebar-width);
+      height: 100vh;
+      background-color: var(--pure-card-bg);
+      border-right: 1px solid var(--pure-border-color);
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 1030;
+      overflow: hidden;
+      transition: transform 0.25s ease, background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .pure-brand {
+      height: var(--pure-navbar-height);
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0 1.25rem;
+      border-bottom: 1px solid var(--pure-border-color);
+      text-decoration: none;
+      color: inherit;
+      font-weight: 700;
+      font-size: 1.15rem;
+      letter-spacing: -0.02em;
+    }
+
+    .pure-brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--pure-gradient);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+      box-shadow: 0 4px 12px rgba(var(--pure-primary-rgb), 0.28);
+    }
+
+    .pure-sidebar-nav {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1rem 0.75rem;
+    }
+
+    .pure-nav-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--bs-secondary-color);
+      padding: 0.75rem 0.75rem 0.35rem;
+    }
+
+    .pure-nav-link {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.6rem 0.85rem;
+      border-radius: 10px;
+      color: var(--bs-body-color);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      margin-bottom: 0.2rem;
+      transition: all 0.15s ease;
+    }
+
+    .pure-nav-link i.nav-icon {
+      font-size: 1.05rem;
+      color: var(--bs-secondary-color);
+      transition: color 0.15s ease;
+      width: 20px;
+      text-align: center;
+    }
+
+    .pure-nav-link:hover {
+      background-color: rgba(var(--pure-primary-rgb), 0.08);
+      color: var(--pure-primary);
+    }
+    .pure-nav-link:hover i.nav-icon {
+      color: var(--pure-primary);
+    }
+
+    .pure-nav-link.active {
+      background-color: rgba(var(--pure-primary-rgb), 0.12);
+      color: var(--pure-primary);
+      font-weight: 600;
+    }
+    .pure-nav-link.active i.nav-icon {
+      color: var(--pure-primary);
+    }
+
+    .pure-nav-link .chevron {
+      margin-left: auto;
+      font-size: 0.75rem;
+      transition: transform 0.2s ease;
+    }
+    .pure-nav-link[aria-expanded="true"] .chevron {
+      transform: rotate(90deg);
+    }
+
+    .pure-submenu {
+      list-style: none;
+      padding: 0.15rem 0 0.35rem 2.35rem;
+      margin: 0;
+    }
+    .pure-submenu a {
+      display: block;
+      padding: 0.38rem 0.5rem;
+      font-size: 0.84rem;
+      color: var(--bs-secondary-color);
+      text-decoration: none;
+      border-radius: 6px;
+      transition: color 0.15s ease, background-color 0.15s ease;
+    }
+    .pure-submenu a:hover,
+    .pure-submenu a.active {
+      color: var(--pure-primary);
+      background-color: rgba(var(--pure-primary-rgb), 0.06);
+    }
+
+    /* Main Content Area */
+    .pure-main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 100vh;
+      margin-left: var(--pure-sidebar-width);
+      width: calc(100% - var(--pure-sidebar-width));
+      transition: margin-left 0.25s ease, width 0.25s ease;
+    }
+
+    @media (max-width: 991.98px) {
+      .pure-main {
+        margin-left: 0;
+        width: 100%;
+      }
+    }
+
+    /* Top Navbar */
+    .pure-navbar {
+      min-height: var(--pure-navbar-height);
+      background-color: var(--pure-card-bg);
+      border-bottom: 1px solid var(--pure-border-color);
+      position: sticky;
+      top: 0;
+      z-index: 1020;
+      padding: 0.5rem 1rem;
+    }
+    @media (min-width: 768px) {
+      .pure-navbar {
+        height: var(--pure-navbar-height);
+        padding: 0 1.25rem;
+      }
+    }
+
+    .pure-icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--pure-border-color);
+      background: transparent;
+      color: var(--bs-body-color);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      transition: all 0.15s ease;
+    }
+    .pure-icon-btn:hover {
+      background-color: rgba(var(--pure-primary-rgb), 0.08);
+      border-color: rgba(var(--pure-primary-rgb), 0.25);
+      color: var(--pure-primary);
+    }
+
+    .pure-notif-badge {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      font-size: 0.62rem;
+      font-weight: 700;
+      min-width: 17px;
+      height: 17px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background-color: #ef4444;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid var(--pure-card-bg);
+    }
+
+    /* Cards & Widgets */
+    .pure-card {
+      background-color: var(--pure-card-bg);
+      border: 1px solid var(--pure-border-color);
+      border-radius: 14px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+    .pure-kpi-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(var(--pure-primary-rgb), 0.08);
+      border-color: rgba(var(--pure-primary-rgb), 0.25);
+    }
+
+    .pure-kpi-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background-color: rgba(var(--pure-primary-rgb), 0.12);
+      color: var(--pure-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+    }
+
+    .pure-badge-primary-soft {
+      background-color: rgba(var(--pure-primary-rgb), 0.12);
+      color: var(--pure-primary);
+    }
+
+    /* Theme Swatch Grid */
+    .theme-swatch-btn {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      width: 100%;
+      padding: 0.5rem 0.65rem;
+      border-radius: 10px;
+      border: 1px solid var(--pure-border-color);
+      background: transparent;
+      color: var(--bs-body-color);
+      font-size: 0.85rem;
+      font-weight: 500;
+      text-align: left;
+      transition: all 0.15s ease;
+    }
+    .theme-swatch-btn:hover {
+      background-color: rgba(var(--pure-primary-rgb), 0.06);
+    }
+    .theme-swatch-btn.active {
+      border-color: var(--pure-primary);
+      background-color: rgba(var(--pure-primary-rgb), 0.1);
+      color: var(--pure-primary);
+      font-weight: 600;
+    }
+    .theme-swatch-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.35);
+    }
+
+    /* Table Sort Styling */
+    .sortable-th {
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+    }
+    .sortable-th:hover {
+      color: var(--pure-primary);
+    }
+    .table > :not(caption) > * > * {
+      background-color: transparent;
+      border-bottom-color: var(--pure-border-color);
+      vertical-align: middle;
+    }
+
+    /* Chart container heights */
+    .chart-container-lg {
+      position: relative;
+      height: 300px;
+      width: 100%;
+    }
+    .chart-container-md {
+      position: relative;
+      height: 260px;
+      width: 100%;
+    }
+
+    /* Sticky Footer */
+    .pure-footer {
+      background-color: var(--pure-card-bg);
+      border-top: 1px solid var(--pure-border-color);
+      padding: 1rem 1.5rem;
+      font-size: 0.85rem;
+      color: var(--bs-secondary-color);
+      margin-top: auto;
+    }
+
+    /* Sidebar Pinned Progress Bars & Sign Out */
+    .pure-sidebar-progress {
+      height: 6px;
+      border-radius: 999px;
+      background-color: rgba(var(--pure-primary-rgb), 0.14);
+      overflow: hidden;
+    }
+    .pure-sidebar-progress .progress-bar {
+      background-color: var(--pure-primary);
+      border-radius: 999px;
+    }
+    .pure-signout-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.55rem 0.85rem;
+      border-radius: 10px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: #dc2626;
+      background-color: rgba(220, 38, 38, 0.08);
+      border: 1px solid rgba(220, 38, 38, 0.2);
+      transition: all 0.15s ease;
+    }
+    .pure-signout-btn:hover {
+      color: #ffffff;
+      background-color: #dc2626;
+      border-color: #dc2626;
+    }
+    [data-bs-theme="dark"] .pure-signout-btn {
+      color: #f87171;
+      background-color: rgba(248, 113, 113, 0.12);
+      border-color: rgba(248, 113, 113, 0.25);
+    }
+    [data-bs-theme="dark"] .pure-signout-btn:hover {
+      color: #ffffff;
+      background-color: #ef4444;
+      border-color: #ef4444;
+    }
+  </style>
+</head>
+<body>
+  <div class="pure-wrapper">
+    <!-- ==================== DESKTOP FIXED SIDEBAR ==================== -->
+    <aside class="pure-sidebar d-none d-lg-flex flex-column" aria-label="Sidebar navigation">
+      <!-- Brand Header -->
+      <a href="#dashboard" class="pure-brand flex-shrink-0">
+        <span class="pure-brand-icon"><i class="bi bi-layers-half"></i></span>
+        <span>Pure<span class="text-primary">Admin</span></span>
+      </a>
+
+      <!-- Scrollable Navigation Links -->
+      <nav class="pure-sidebar-nav flex-grow-1 overflow-y-auto" id="desktopSidebarAccordion">
+        <div class="pure-nav-label">Core</div>
+        <a href="index.html" class="pure-nav-link active">
+          <i class="bi bi-grid-1x2-fill nav-icon"></i>
+          <span>Dashboard</span>
+        </a>
+		<a href="status.html" class="pure-nav-link">
+          <i class="bi bi-kanban nav-icon"></i><span>Progress &amp; Status</span>
+        </a>
+        <a href="#dAnalytics" class="pure-nav-link" data-bs-toggle="collapse" aria-expanded="false">
+          <i class="bi bi-bar-chart-line nav-icon"></i>
+          <span>Analytics</span>
+          <i class="bi bi-chevron-right chevron"></i>
+        </a>
+        <div class="collapse" id="dAnalytics" data-bs-parent="#desktopSidebarAccordion">
+          <ul class="pure-submenu">
+            <li><a href="revenue.html">Revenue Overview</a></li>
+            <li><a href="traffic.html">Traffic Sources</a></li>
+          </ul>
+        </div>
+        <a href="#dCommerce" class="pure-nav-link" data-bs-toggle="collapse" aria-expanded="false">
+          <i class="bi bi-bag-check nav-icon"></i>
+          <span>E-Commerce</span>
+          <i class="bi bi-chevron-right chevron"></i>
+        </a>
+        <div class="collapse" id="dCommerce" data-bs-parent="#desktopSidebarAccordion">
+          <ul class="pure-submenu">
+            <li><a href="orders.html">Orders</a></li>
+            <li><a href="#products">Products</a></li>
+          </ul>
+        </div>
+
+        <div class="pure-nav-label">Management</div>
+        <a href="users.html" class="pure-nav-link">
+          <i class="bi bi-people nav-icon"></i>
+          <span>Team &amp; Roles</span>
+        </a>
+        <a href="messages.html" class="pure-nav-link">
+          <i class="bi bi-chat-dots nav-icon"></i>
+          <span>Messages</span>
+          <span class="badge pure-badge-primary-soft rounded-pill ms-auto">4</span>
+        </a>
+        <a href="settings.html" class="pure-nav-link">
+          <i class="bi bi-gear nav-icon"></i>
+          <span>Settings</span>
+        </a>
+      </nav>
+
+      <!-- Pinned Progress Bars & Sign Out (No Upgrade Card) -->
+      <div class="mt-auto flex-shrink-0 p-3 border-top" style="border-color: var(--pure-border-color) !important;">
+        <!-- Progress Bar 1: Storage Used -->
+        <div class="mb-2">
+          <div class="d-flex justify-content-between align-items-center mb-1" style="font-size: 0.74rem;">
+            <span class="text-secondary fw-medium"><i class="bi bi-hdd me-1 text-primary"></i>Storage Used</span>
+            <span class="fw-semibold">78 GB / 100 GB</span>
+          </div>
+          <div class="progress pure-sidebar-progress" role="progressbar" aria-label="Storage Used" aria-valuenow="78" aria-valuemin="0" aria-valuemax="100">
+            <div class="progress-bar" style="width: 78%;"></div>
+          </div>
+        </div>
+
+        <!-- Progress Bar 2: API Requests -->
+        <div class="mb-3">
+          <div class="d-flex justify-content-between align-items-center mb-1" style="font-size: 0.74rem;">
+            <span class="text-secondary fw-medium"><i class="bi bi-cpu me-1 text-primary"></i>API Requests</span>
+            <span class="fw-semibold">62k / 100k</span>
+          </div>
+          <div class="progress pure-sidebar-progress" role="progressbar" aria-label="API Requests" aria-valuenow="62" aria-valuemin="0" aria-valuemax="100">
+            <div class="progress-bar" style="width: 62%;"></div>
+          </div>
+        </div>
+
+        <button type="button" class="pure-signout-btn" data-bs-toggle="modal" data-bs-target="#signOutModal">
+          <i class="bi bi-box-arrow-right"></i>
+          <span>Sign Out</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- ==================== MOBILE OFFCANVAS SIDEBAR ==================== -->
+    <div class="offcanvas offcanvas-start" tabindex="-1" id="mobileSidebar" aria-labelledby="mobileSidebarLabel" style="width: 270px; background-color: var(--pure-card-bg);">
+      <div class="offcanvas-header border-bottom flex-shrink-0" style="border-color: var(--pure-border-color) !important;">
+        <a href="#dashboard" class="pure-brand border-0 p-0" id="mobileSidebarLabel">
+          <span class="pure-brand-icon"><i class="bi bi-layers-half"></i></span>
+          <span>Pure<span class="text-primary">Admin</span></span>
+        </a>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+      </div>
+      <div class="offcanvas-body d-flex flex-column p-0 overflow-hidden">
+        <nav class="pure-sidebar-nav flex-grow-1 overflow-y-auto p-2" id="mobileSidebarAccordion">
+          <div class="pure-nav-label">Core</div>
+          <a href="#overview" class="pure-nav-link active" data-bs-dismiss="offcanvas">
+            <i class="bi bi-grid-1x2-fill nav-icon"></i>
+            <span>Dashboard</span>
+          </a>
+          <a href="#mAnalytics" class="pure-nav-link" data-bs-toggle="collapse" aria-expanded="false">
+            <i class="bi bi-bar-chart-line nav-icon"></i>
+            <span>Analytics</span>
+            <i class="bi bi-chevron-right chevron"></i>
+          </a>
+          <div class="collapse" id="mAnalytics" data-bs-parent="#mobileSidebarAccordion">
+            <ul class="pure-submenu">
+              <li><a href="#revenue" data-bs-dismiss="offcanvas">Revenue Overview</a></li>
+              <li><a href="#traffic" data-bs-dismiss="offcanvas">Traffic Sources</a></li>
+            </ul>
+          </div>
+          <a href="#mCommerce" class="pure-nav-link" data-bs-toggle="collapse" aria-expanded="false">
+            <i class="bi bi-bag-check nav-icon"></i>
+            <span>E-Commerce</span>
+            <i class="bi bi-chevron-right chevron"></i>
+          </a>
+          <div class="collapse" id="mCommerce" data-bs-parent="#mobileSidebarAccordion">
+            <ul class="pure-submenu">
+              <li><a href="#orders" data-bs-dismiss="offcanvas">Orders</a></li>
+              <li><a href="#products" data-bs-dismiss="offcanvas">Products</a></li>
+            </ul>
+          </div>
+          <div class="pure-nav-label">Management</div>
+          <a href="#users" class="pure-nav-link" data-bs-dismiss="offcanvas">
+            <i class="bi bi-people nav-icon"></i>
+            <span>Team &amp; Roles</span>
+          </a>
+          <a href="#messages" class="pure-nav-link" data-bs-dismiss="offcanvas">
+            <i class="bi bi-chat-dots nav-icon"></i>
+            <span>Messages</span>
+            <span class="badge pure-badge-primary-soft rounded-pill ms-auto">4</span>
+          </a>
+          <a href="#settings" class="pure-nav-link" data-bs-dismiss="offcanvas">
+            <i class="bi bi-gear nav-icon"></i>
+            <span>Settings</span>
+          </a>
+        </nav>
+
+        <!-- Mobile Sidebar Pinned Progress Bars & Sign Out (No Upgrade Card) -->
+        <div class="mt-auto flex-shrink-0 p-3 border-top" style="border-color: var(--pure-border-color) !important;">
+          <!-- Progress Bar 1: Storage Used -->
+          <div class="mb-2">
+            <div class="d-flex justify-content-between align-items-center mb-1" style="font-size: 0.74rem;">
+              <span class="text-secondary fw-medium"><i class="bi bi-hdd me-1 text-primary"></i>Storage Used</span>
+              <span class="fw-semibold">78 GB / 100 GB</span>
+            </div>
+            <div class="progress pure-sidebar-progress" role="progressbar" aria-label="Storage Used" aria-valuenow="78" aria-valuemin="0" aria-valuemax="100">
+              <div class="progress-bar" style="width: 78%;"></div>
+            </div>
+          </div>
+
+          <!-- Progress Bar 2: API Requests -->
+          <div class="mb-3">
+            <div class="d-flex justify-content-between align-items-center mb-1" style="font-size: 0.74rem;">
+              <span class="text-secondary fw-medium"><i class="bi bi-cpu me-1 text-primary"></i>API Requests</span>
+              <span class="fw-semibold">62k / 100k</span>
+            </div>
+            <div class="progress pure-sidebar-progress" role="progressbar" aria-label="API Requests" aria-valuenow="62" aria-valuemin="0" aria-valuemax="100">
+              <div class="progress-bar" style="width: 62%;"></div>
+            </div>
+          </div>
+
+          <button type="button" class="pure-signout-btn" data-bs-dismiss="offcanvas" data-bs-toggle="modal" data-bs-target="#signOutModal">
+            <i class="bi bi-box-arrow-right"></i>
+            <span>Sign Out</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MAIN CONTENT WRAPPER ==================== -->
+    <div class="pure-main">
+      <!-- Top Navbar -->
+      <header class="pure-navbar d-flex flex-wrap flex-md-nowrap align-items-center justify-content-between gap-2">
+        <!-- Left Section: Sidebar Toggle, Workspace Dropdown, Search Box (md+), Quick Actions Dropdown -->
+        <div class="d-flex align-items-center gap-2 flex-grow-1 min-w-0">
+          <!-- 1) Mobile Drawer Toggle -->
+          <button class="pure-icon-btn d-lg-none flex-shrink-0" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileSidebar" aria-label="Open menu">
+            <i class="bi bi-list fs-5"></i>
+          </button>
+
+          <!-- 2) Dropdown 1: Workspace (IMMEDIATELY BEFORE search box) -->
+          <div class="dropdown flex-shrink-0">
+            <button class="btn btn-sm d-flex align-items-center gap-2 px-2 px-md-3 rounded-3 border" style="border-color: var(--pure-border-color) !important; background-color: transparent; color: var(--bs-body-color); height: 38px;" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Workspace menu">
+              <i class="bi bi-grid-3x3-gap-fill text-primary"></i>
+              <span class="d-none d-xl-inline fw-medium small">Workspace</span>
+              <i class="bi bi-chevron-down small text-secondary d-none d-sm-inline"></i>
+            </button>
+            <ul class="dropdown-menu shadow-lg" style="min-width: 210px; border-radius: 12px; background-color: var(--pure-card-bg); border: 1px solid var(--pure-border-color);">
+              <li><h6 class="dropdown-header small text-uppercase text-secondary">Modules</h6></li>
+              <li><a class="dropdown-item small d-flex align-items-center gap-2 py-2" href="#overview"><i class="bi bi-speedometer2 text-primary"></i> Overview</a></li>
+              <li><a class="dropdown-item small d-flex align-items-center gap-2 py-2" href="#analytics"><i class="bi bi-graph-up text-primary"></i> Analytics</a></li>
+              <li><a class="dropdown-item small d-flex align-items-center gap-2 py-2" href="#orders"><i class="bi bi-bag-check text-primary"></i> Orders</a></li>
+              <li><a class="dropdown-item small d-flex align-items-center gap-2 py-2" href="#customers"><i class="bi bi-people text-primary"></i> Customers</a></li>
+              <li><hr class="dropdown-divider" /></li>
+              <li><a class="dropdown-item small d-flex align-items-center gap-2 py-2" href="#settings"><i class="bi bi-gear text-secondary"></i> Settings</a></li>
+            </ul>
+          </div>
+
+          <!-- 3) Global Search Box (Desktop / Tablet) -->
+          <div class="input-group d-none d-md-flex" style="max-width: 260px;">
+            <span class="input-group-text bg-transparent border-end-0 text-secondary">
+              <i class="bi bi-search"></i>
+            </span>
+            <input type="search" id="globalSearchInput" class="form-control border-start-0 ps-0" placeholder="Search orders, customers..." aria-label="Global search" />
+          </div>
+
+          <!-- 4) Dropdown 2: Quick Actions (IMMEDIATELY AFTER search box) -->
+          <div class="dropdown flex-shrink-0">
+            <button class="btn btn-sm btn-primary d-flex align-items-center gap-2 px-2 px-md-3 rounded-3" style="height: 38px;" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Quick actions menu">
+              <i class="bi bi-lightning-charge-fill"></i>
+              <span class="d-none d-xl-inline fw-medium small">Quick Actions</span>
+              <i class="bi bi-chevron-down small d-none d-sm-inline"></i>
+            </button>
+            <ul class="dropdown-menu shadow-lg" style="min-width: 210px; border-radius: 12px; background-color: var(--pure-card-bg); border: 1px solid var(--pure-border-color);">
+              <li><h6 class="dropdown-header small text-uppercase text-secondary">Create &amp; Manage</h6></li>
+              <li>
+                <button class="dropdown-item small d-flex align-items-center gap-2 py-2" type="button" data-bs-toggle="modal" data-bs-target="#addOrderModal">
+                  <i class="bi bi-plus-circle text-primary"></i> New Order
+                </button>
+              </li>
+              <li>
+                <button class="dropdown-item small d-flex align-items-center gap-2 py-2" type="button" onclick="document.getElementById('exportCsvBtn')?.click()">
+                  <i class="bi bi-file-earmark-arrow-down text-primary"></i> Export Report
+                </button>
+              </li>
+              <li>
+                <a class="dropdown-item small d-flex align-items-center gap-2 py-2" href="#customers">
+                  <i class="bi bi-person-plus text-primary"></i> Add Customer
+                </a>
+              </li>
+              <li><hr class="dropdown-divider" /></li>
+              <li>
+                <a class="dropdown-item small d-flex align-items-center gap-2 py-2" href="#status">
+                  <i class="bi bi-activity text-success"></i> System Status
+                  <span class="badge bg-success-subtle text-success rounded-pill ms-auto">OK</span>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Right Section: Theme Presets, Light/Dark Mode, Notifications, User Profile -->
+        <div class="d-flex align-items-center gap-2 flex-shrink-0">
+          <!-- 5) Theme Preset Switcher Dropdown -->
+          <div class="dropdown">
+            <button class="btn btn-sm d-flex align-items-center gap-2 px-2 px-md-3 rounded-3 border" style="border-color: var(--pure-border-color) !important; background-color: transparent; color: var(--bs-body-color); height: 38px;" type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" aria-label="Theme color presets">
+              <i class="bi bi-palette-fill text-primary"></i>
+              <span class="d-none d-lg-inline fw-medium small" id="activePresetLabel">Indigo</span>
+            </button>
+            <div class="dropdown-menu dropdown-menu-end shadow-lg p-3" style="width: 260px; border-radius: 14px; background-color: var(--pure-card-bg); border: 1px solid var(--pure-border-color);">
+              <div class="d-flex align-items-center justify-content-between mb-2">
+                <h6 class="dropdown-header p-0 small text-uppercase text-secondary fw-bold">Theme Presets</h6>
+                <span class="badge pure-badge-primary-soft rounded-pill small">7 Themes</span>
+              </div>
+              <div class="row g-2" id="themePresetList">
+                <div class="col-6">
+                  <button type="button" class="theme-swatch-btn active" data-preset="indigo" data-name="Indigo">
+                    <span class="theme-swatch-dot" style="background: #4f46e5;"></span> Indigo
+                  </button>
+                </div>
+                <div class="col-6">
+                  <button type="button" class="theme-swatch-btn" data-preset="emerald" data-name="Emerald">
+                    <span class="theme-swatch-dot" style="background: #059669;"></span> Emerald
+                  </button>
+                </div>
+                <div class="col-6">
+                  <button type="button" class="theme-swatch-btn" data-preset="sunset" data-name="Sunset">
+                    <span class="theme-swatch-dot" style="background: #ea580c;"></span> Sunset
+                  </button>
+                </div>
+                <div class="col-6">
+                  <button type="button" class="theme-swatch-btn" data-preset="rose" data-name="Rose">
+                    <span class="theme-swatch-dot" style="background: #e11d48;"></span> Rose
+                  </button>
+                </div>
+                <div class="col-6">
+                  <button type="button" class="theme-swatch-btn" data-preset="ocean" data-name="Ocean">
+                    <span class="theme-swatch-dot" style="background: #0891b2;"></span> Ocean
+                  </button>
+                </div>
+                <div class="col-6">
+                  <button type="button" class="theme-swatch-btn" data-preset="purple" data-name="Purple">
+                    <span class="theme-swatch-dot" style="background: #7c3aed;"></span> Purple
+                  </button>
+                </div>
+                <div class="col-12">
+                  <button type="button" class="theme-swatch-btn" data-preset="slate" data-name="Slate">
+                    <span class="theme-swatch-dot" style="background: #334155;"></span> Slate
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 6) Light / Dark Mode Toggle Button -->
+          <button class="pure-icon-btn" type="button" id="themeModeToggle" aria-label="Toggle light/dark mode" title="Toggle light/dark mode">
+            <i class="bi bi-moon-stars-fill" id="themeModeIcon"></i>
+          </button>
+
+          <!-- 7) Notifications Dropdown -->
+          <div class="dropdown">
+            <button class="pure-icon-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Notifications">
+              <i class="bi bi-bell-fill"></i>
+              <span class="pure-notif-badge">3</span>
+            </button>
+            <div class="dropdown-menu dropdown-menu-end shadow-lg p-0 overflow-hidden" style="width: 300px; border-radius: 14px; background-color: var(--pure-card-bg); border: 1px solid var(--pure-border-color);">
+              <div class="px-3 py-2 border-bottom d-flex align-items-center justify-content-between" style="border-color: var(--pure-border-color) !important;">
+                <span class="fw-semibold small">Notifications</span>
+                <span class="badge pure-badge-primary-soft rounded-pill">3 New</span>
+              </div>
+              <div class="list-group list-group-flush">
+                <a href="#orders" class="list-group-item list-group-item-action bg-transparent py-2 px-3">
+                  <div class="d-flex gap-2 align-items-start">
+                    <span class="badge bg-success-subtle text-success rounded-circle p-2"><i class="bi bi-bag-check"></i></span>
+                    <div>
+                      <div class="small fw-semibold">New Order #APX-1042</div>
+                      <div class="text-secondary" style="font-size: 0.75rem;">Elena Rostova purchased Pure Pro Annual</div>
+                    </div>
+                  </div>
+                </a>
+                <a href="#users" class="list-group-item list-group-item-action bg-transparent py-2 px-3">
+                  <div class="d-flex gap-2 align-items-start">
+                    <span class="badge pure-badge-primary-soft rounded-circle p-2"><i class="bi bi-person-plus"></i></span>
+                    <div>
+                      <div class="small fw-semibold">New Team Member</div>
+                      <div class="text-secondary" style="font-size: 0.75rem;">Marcus Chen joined your workspace</div>
+                    </div>
+                  </div>
+                </a>
+                <a href="#analytics" class="list-group-item list-group-item-action bg-transparent py-2 px-3">
+                  <div class="d-flex gap-2 align-items-start">
+                    <span class="badge bg-warning-subtle text-warning-emphasis rounded-circle p-2"><i class="bi bi-graph-up-arrow"></i></span>
+                    <div>
+                      <div class="small fw-semibold">Revenue Milestone</div>
+                      <div class="text-secondary" style="font-size: 0.75rem;">Monthly revenue crossed $125k</div>
+                    </div>
+                  </div>
+                </a>
+              </div>
+              <div class="px-3 py-2 text-center border-top" style="border-color: var(--pure-border-color) !important;">
+                <a href="#notifications" class="small text-decoration-none fw-medium">View all notifications</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- 8) User Profile Dropdown -->
+          <div class="dropdown">
+            <button class="btn btn-sm d-flex align-items-center gap-2 p-1 pe-md-2 rounded-3 border" style="border-color: var(--pure-border-color) !important; background-color: transparent; color: var(--bs-body-color); height: 38px;" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="User profile menu">
+              <div class="rounded-2 d-flex align-items-center justify-content-center text-white fw-bold small" style="width: 28px; height: 28px; background: var(--pure-gradient);">
+                AR
+              </div>
+              <span class="d-none d-lg-inline small fw-medium">PureAdmin</span>
+              <i class="bi bi-chevron-down small text-secondary d-none d-lg-inline"></i>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end shadow-lg" style="min-width: 210px; border-radius: 12px; background-color: var(--pure-card-bg); border: 1px solid var(--pure-border-color);">
+              <li class="px-3 py-2 border-bottom" style="border-color: var(--pure-border-color) !important;">
+                <div class="fw-semibold small">PureAdmin</div>
+                <div class="text-secondary" style="font-size: 0.75rem;">admin@pureadmin.io</div>
+              </li>
+              <li><a class="dropdown-item small d-flex align-items-center gap-2 py-2 mt-1" href="#profile"><i class="bi bi-person text-primary"></i> Profile</a></li>
+              <li><a class="dropdown-item small d-flex align-items-center gap-2 py-2" href="#settings"><i class="bi bi-gear text-primary"></i> Account Settings</a></li>
+              <li><a class="dropdown-item small d-flex align-items-center gap-2 py-2" href="#billing"><i class="bi bi-credit-card text-primary"></i> Billing &amp; Plans</a></li>
+              <li><hr class="dropdown-divider" /></li>
+              <li><button class="dropdown-item small d-flex align-items-center gap-2 py-2 text-danger" type="button" data-bs-toggle="modal" data-bs-target="#signOutModal"><i class="bi bi-box-arrow-right"></i> Sign Out</button></li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Mobile Search Row (Shown on < md viewports, synced with #globalSearchInput) -->
+        <div class="w-100 d-md-none pt-1">
+          <div class="input-group input-group-sm">
+            <span class="input-group-text bg-transparent border-end-0 text-secondary">
+              <i class="bi bi-search"></i>
+            </span>
+            <input type="search" id="mobileGlobalSearchInput" class="form-control border-start-0 ps-0" placeholder="Search orders, customers..." aria-label="Mobile global search" />
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Dashboard Body -->
+      <main class="container-fluid p-3 p-md-4 flex-grow-1">
+        <!-- Page Header -->
+        <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2 mb-4">
+          <div>
+            <h1 class="h4 fw-bold mb-1">Dashboard Overview</h1>
+            <p class="text-secondary small mb-0">Welcome back! Here's what's happening with your business today.</p>
+          </div>
+          <div class="d-flex gap-2">
+            <button class="btn btn-outline-primary btn-sm px-3" id="exportCsvBtn">
+              <i class="bi bi-download me-1"></i> Export
+            </button>
+            <button class="btn btn-primary btn-sm px-3" data-bs-toggle="modal" data-bs-target="#addOrderModal">
+              <i class="bi bi-plus-lg me-1"></i> Add Order
+            </button>
+          </div>
+        </div>
+
+        <!-- 4 KPI Stat Cards -->
+        <div class="row g-3 mb-4">
+          <div class="col-12 col-sm-6 col-xl-3">
+            <div class="pure-card pure-kpi-card p-3 h-100">
+              <div class="d-flex justify-content-between align-items-start mb-3">
+                <div>
+                  <div class="text-secondary small fw-medium mb-1">Total Revenue</div>
+                  <div class="h4 fw-bold mb-0">$128,450</div>
+                </div>
+                <span class="pure-kpi-icon"><i class="bi bi-currency-dollar"></i></span>
+              </div>
+              <div class="d-flex align-items-center justify-content-between small mb-2">
+                <span class="badge bg-success-subtle text-success rounded-pill"><i class="bi bi-arrow-up-short"></i>+14.2%</span>
+                <span class="text-secondary">vs last month</span>
+              </div>
+              <div class="progress" style="height: 5px;">
+                <div class="progress-bar" style="width: 78%;"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-12 col-sm-6 col-xl-3">
+            <div class="pure-card pure-kpi-card p-3 h-100">
+              <div class="d-flex justify-content-between align-items-start mb-3">
+                <div>
+                  <div class="text-secondary small fw-medium mb-1">Active Users</div>
+                  <div class="h4 fw-bold mb-0">24,812</div>
+                </div>
+                <span class="pure-kpi-icon"><i class="bi bi-people-fill"></i></span>
+              </div>
+              <div class="d-flex align-items-center justify-content-between small mb-2">
+                <span class="badge bg-success-subtle text-success rounded-pill"><i class="bi bi-arrow-up-short"></i>+8.7%</span>
+                <span class="text-secondary">vs last month</span>
+              </div>
+              <div class="progress" style="height: 5px;">
+                <div class="progress-bar" style="width: 64%;"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-12 col-sm-6 col-xl-3">
+            <div class="pure-card pure-kpi-card p-3 h-100">
+              <div class="d-flex justify-content-between align-items-start mb-3">
+                <div>
+                  <div class="text-secondary small fw-medium mb-1">Orders Completed</div>
+                  <div class="h4 fw-bold mb-0">3,429</div>
+                </div>
+                <span class="pure-kpi-icon"><i class="bi bi-bag-check-fill"></i></span>
+              </div>
+              <div class="d-flex align-items-center justify-content-between small mb-2">
+                <span class="badge bg-danger-subtle text-danger rounded-pill"><i class="bi bi-arrow-down-short"></i>-1.4%</span>
+                <span class="text-secondary">vs last month</span>
+              </div>
+              <div class="progress" style="height: 5px;">
+                <div class="progress-bar" style="width: 82%;"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-12 col-sm-6 col-xl-3">
+            <div class="pure-card pure-kpi-card p-3 h-100">
+              <div class="d-flex justify-content-between align-items-start mb-3">
+                <div>
+                  <div class="text-secondary small fw-medium mb-1">Conversion Rate</div>
+                  <div class="h4 fw-bold mb-0">4.68%</div>
+                </div>
+                <span class="pure-kpi-icon"><i class="bi bi-graph-up-arrow"></i></span>
+              </div>
+              <div class="d-flex align-items-center justify-content-between small mb-2">
+                <span class="badge bg-success-subtle text-success rounded-pill"><i class="bi bi-arrow-up-short"></i>+2.1%</span>
+                <span class="text-secondary">vs last month</span>
+              </div>
+              <div class="progress" style="height: 5px;">
+                <div class="progress-bar" style="width: 56%;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Charts Row -->
+        <div class="row g-3 mb-4">
+          <!-- Primary Revenue Analytics Chart -->
+          <div class="col-12 col-xl-8">
+            <div class="pure-card p-3 p-md-4 h-100">
+              <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                <div>
+                  <h2 class="h6 fw-bold mb-0">Revenue &amp; Traffic Analytics</h2>
+                  <div class="text-secondary small">Live-synced to active Bootstrap theme</div>
+                </div>
+                <div class="btn-group btn-group-sm" role="group" aria-label="Chart Type Switcher" id="chartTypeSwitcher">
+                  <button type="button" class="btn btn-primary active" data-type="line">Area</button>
+                  <button type="button" class="btn btn-outline-primary" data-type="bar">Bar</button>
+                  <button type="button" class="btn btn-outline-primary" data-type="doughnut">Doughnut</button>
+                </div>
+              </div>
+              <div class="chart-container-lg">
+                <canvas id="revenueChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Secondary Traffic Breakdown Chart -->
+          <div class="col-12 col-xl-4">
+            <div class="pure-card p-3 p-md-4 h-100">
+              <div class="mb-3">
+                <h2 class="h6 fw-bold mb-0">Sales by Category</h2>
+                <div class="text-secondary small">Q4 Performance Distribution</div>
+              </div>
+              <div class="chart-container-md d-flex align-items-center justify-content-center">
+                <canvas id="categoryChart"></canvas>
+              </div>
+              <div class="mt-3 pt-2 border-top d-flex justify-content-between small" style="border-color: var(--pure-border-color) !important;">
+                <span class="text-secondary">Top Category</span>
+                <span class="fw-semibold text-primary">SaaS Subscriptions (42%)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Orders Data Table -->
+        <div class="pure-card overflow-hidden">
+          <div class="p-3 p-md-4 border-bottom d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3" style="border-color: var(--pure-border-color) !important;">
+            <div>
+              <h2 class="h6 fw-bold mb-0">Recent Orders</h2>
+              <div class="text-secondary small">Manage, filter, and sort customer transactions</div>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+              <div class="input-group input-group-sm" style="width: 220px;">
+                <span class="input-group-text bg-transparent"><i class="bi bi-search"></i></span>
+                <input type="search" id="tableSearchInput" class="form-control" placeholder="Filter orders..." />
+              </div>
+              <select id="statusFilterSelect" class="form-select form-select-sm" style="width: 140px;">
+                <option value="all">All Statuses</option>
+                <option value="Completed">Completed</option>
+                <option value="Pending">Pending</option>
+                <option value="Processing">Processing</option>
+                <option value="Cancelled">Cancelled</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table table-hover mb-0" id="ordersTable">
+              <thead class="small text-uppercase text-secondary">
+                <tr>
+                  <th class="ps-4 sortable-th" data-sort="id">Order ID <i class="bi bi-arrow-down-up ms-1 small"></i></th>
+                  <th class="sortable-th" data-sort="customer">Customer <i class="bi bi-arrow-down-up ms-1 small"></i></th>
+                  <th class="sortable-th" data-sort="product">Product <i class="bi bi-arrow-down-up ms-1 small"></i></th>
+                  <th class="sortable-th" data-sort="date">Date <i class="bi bi-arrow-down-up ms-1 small"></i></th>
+                  <th class="sortable-th" data-sort="amount">Amount <i class="bi bi-arrow-down-up ms-1 small"></i></th>
+                  <th class="sortable-th" data-sort="status">Status <i class="bi bi-arrow-down-up ms-1 small"></i></th>
+                  <th class="text-end pe-4">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="ordersTableBody">
+                <!-- Populated dynamically via JS -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Pagination Footer -->
+          <div class="p-3 px-md-4 border-top d-flex flex-column flex-sm-row align-items-center justify-content-between gap-2" style="border-color: var(--pure-border-color) !important;">
+            <div class="small text-secondary" id="paginationInfo">Showing 0 of 0 orders</div>
+            <nav aria-label="Orders pagination">
+              <ul class="pagination pagination-sm mb-0" id="paginationControls">
+                <!-- Populated dynamically via JS -->
+              </ul>
+            </nav>
+          </div>
+        </div>
+      </main>
+
+      <!-- Sticky Footer -->
+      <footer class="pure-footer d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2">
+        <div>&copy; 2026 <strong>PureAdmin</strong>. Built with Bootstrap 5.3 &amp; Chart.js.</div>
+        <div class="d-flex gap-3">
+          <a href="progress-status.html" class="text-decoration-none text-secondary">Progress &amp; Status</a>
+          <a href="#docs" class="text-decoration-none text-secondary">Documentation</a>
+          <a href="#support" class="text-decoration-none text-secondary">Support</a>
+          <a href="#privacy" class="text-decoration-none text-secondary">Privacy</a>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- ==================== ADD ORDER MODAL ==================== -->
+  <div class="modal fade" id="addOrderModal" tabindex="-1" aria-labelledby="addOrderModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <form class="modal-content needs-validation" id="addOrderForm" novalidate style="background-color: var(--pure-card-bg); border: 1px solid var(--pure-border-color); border-radius: 14px;">
+        <div class="modal-header border-bottom" style="border-color: var(--pure-border-color) !important;">
+          <h5 class="modal-title fw-bold h6" id="addOrderModalLabel">Add New Order</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label for="orderCustomer" class="form-label small fw-semibold">Customer Name</label>
+            <input type="text" class="form-control" id="orderCustomer" placeholder="e.g., Jordan Lee" required />
+            <div class="invalid-feedback">Please enter a customer name.</div>
+          </div>
+          <div class="mb-3">
+            <label for="orderProduct" class="form-label small fw-semibold">Product / Plan</label>
+            <select class="form-select" id="orderProduct" required>
+              <option value="">Choose a product...</option>
+              <option value="Pure Pro Annual">Pure Pro Annual</option>
+              <option value="Enterprise Seat Pack">Enterprise Seat Pack</option>
+              <option value="Analytics Add-on">Analytics Add-on</option>
+              <option value="API Usage Tier">API Usage Tier</option>
+            </select>
+            <div class="invalid-feedback">Please select a product.</div>
+          </div>
+          <div class="row g-3">
+            <div class="col-6">
+              <label for="orderAmount" class="form-label small fw-semibold">Amount ($)</label>
+              <input type="number" step="0.01" min="0" class="form-control" id="orderAmount" placeholder="499.00" required />
+              <div class="invalid-feedback">Enter a valid amount.</div>
+            </div>
+            <div class="col-6">
+              <label for="orderStatus" class="form-label small fw-semibold">Status</label>
+              <select class="form-select" id="orderStatus" required>
+                <option value="Completed">Completed</option>
+                <option value="Processing">Processing</option>
+                <option value="Pending">Pending</option>
+                <option value="Cancelled">Cancelled</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer border-top" style="border-color: var(--pure-border-color) !important;">
+          <button type="button" class="btn btn-outline-secondary btn-sm px-3" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary btn-sm px-3">Save Order</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== SIGN OUT CONFIRMATION MODAL ==================== -->
+  <div class="modal fade" id="signOutModal" tabindex="-1" aria-labelledby="signOutModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+      <div class="modal-content" style="background-color: var(--pure-card-bg); border: 1px solid var(--pure-border-color); border-radius: 14px;">
+        <div class="modal-header border-bottom" style="border-color: var(--pure-border-color) !important;">
+          <h5 class="modal-title fw-bold h6" id="signOutModalLabel">Sign Out</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body text-center py-3">
+          <div class="mx-auto mb-2 d-flex align-items-center justify-content-center rounded-circle" style="width: 48px; height: 48px; background-color: rgba(220, 38, 38, 0.1); color: #dc2626;">
+            <i class="bi bi-box-arrow-right fs-4"></i>
+          </div>
+          <p class="small text-secondary mb-0">Are you sure you want to sign out of your <strong>PureAdmin</strong> session?</p>
+        </div>
+        <div class="modal-footer border-top justify-content-center gap-2" style="border-color: var(--pure-border-color) !important;">
+          <button type="button" class="btn btn-outline-secondary btn-sm px-3" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-danger btn-sm px-3" id="confirmSignOutBtn">Yes, Sign Out</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1090;">
+    <div id="pureToast" class="toast align-items-center text-bg-primary border-0" role="alert" aria-live="assertive" aria-atomic="true">
+      <div class="d-flex">
+        <div class="toast-body small fw-medium" id="pureToastBody">Action completed.</div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap 5.3.3 JS Bundle & Chart.js 4.4.3 -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =====================================================================
+         1. STATE & CONSTANTS
+         ===================================================================== */
+      const STORAGE_MODE_KEY = 'pure_theme_mode';
+      const STORAGE_PRESET_KEY = 'pure_theme_preset';
+
+      let revenueChartInstance = null;
+      let categoryChartInstance = null;
+      let currentChartType = 'line';
+
+      let currentPage = 1;
+      const rowsPerPage = 5;
+      let sortColumn = 'date';
+      let sortDirection = 'desc';
+
+      const ordersData = [
+        { id: 'APX-1042', customer: 'Elena Rostova', product: 'Pure Pro Annual', date: '2026-12-22', amount: 499.00, status: 'Completed' },
+        { id: 'APX-1041', customer: 'Marcus Chen', product: 'Enterprise Seat Pack', date: '2026-12-21', amount: 1299.00, status: 'Processing' },
+        { id: 'APX-1040', customer: 'Sophia Patel', product: 'Analytics Add-on', date: '2026-12-21', amount: 149.00, status: 'Completed' },
+        { id: 'APX-1039', customer: 'Liam O’Connor', product: 'API Usage Tier', date: '2026-12-20', amount: 320.00, status: 'Pending' },
+        { id: 'APX-1038', customer: 'Maya Jenkins', product: 'Pure Pro Annual', date: '2026-12-19', amount: 499.00, status: 'Completed' },
+        { id: 'APX-1037', customer: 'Daniel Kim', product: 'Enterprise Seat Pack', date: '2026-12-18', amount: 1299.00, status: 'Cancelled' },
+        { id: 'APX-1036', customer: 'Aria Morales', product: 'Analytics Add-on', date: '2026-12-18', amount: 149.00, status: 'Completed' },
+        { id: 'APX-1035', customer: 'Noah Brooks', product: 'API Usage Tier', date: '2026-12-17', amount: 320.00, status: 'Processing' },
+        { id: 'APX-1034', customer: 'Chloe Dubois', product: 'Pure Pro Annual', date: '2026-12-16', amount: 499.00, status: 'Completed' },
+        { id: 'APX-1033', customer: 'Ethan Wright', product: 'Analytics Add-on', date: '2026-12-15', amount: 149.00, status: 'Pending' },
+        { id: 'APX-1032', customer: 'Zoe Alvarez', product: 'Enterprise Seat Pack', date: '2026-12-14', amount: 1299.00, status: 'Completed' },
+        { id: 'APX-1031', customer: 'Lucas Meyer', product: 'API Usage Tier', date: '2026-12-13', amount: 320.00, status: 'Completed' }
+      ];
+
+      /* =====================================================================
+         2. HELPER UTILITIES
+         ===================================================================== */
+      function getThemeTokens() {
+        const styles = getComputedStyle(document.documentElement);
+        const isDark = document.documentElement.getAttribute('data-bs-theme') === 'dark';
+        return {
+          primary: styles.getPropertyValue('--pure-primary').trim() || '#4f46e5',
+          primaryRgb: styles.getPropertyValue('--pure-primary-rgb').trim() || '79, 70, 229',
+          accent: styles.getPropertyValue('--pure-secondary-accent').trim() || '#818cf8',
+          text: isDark ? '#cbd5e1' : '#475569',
+          grid: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(15, 23, 42, 0.07)'
+        };
+      }
+
+      function showToast(message) {
+        const toastEl = document.getElementById('pureToast');
+        const bodyEl = document.getElementById('pureToastBody');
+        if (!toastEl || !bodyEl) return;
+        bodyEl.textContent = message;
+        bootstrap.Toast.getOrCreateInstance(toastEl, { delay: 2500 }).show();
+      }
+
+      /* =====================================================================
+         3. CHART.JS INITIALIZATION & LIVE THEME SYNC
+         ===================================================================== */
+      function buildRevenueChart(type = 'line') {
+        const canvas = document.getElementById('revenueChart');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        const tokens = getThemeTokens();
+
+        if (revenueChartInstance) {
+          revenueChartInstance.destroy();
+        }
+
+        const labels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        const revenueData = [42, 51, 48, 63, 72, 68, 84, 91, 88, 105, 118, 128];
+        const trafficData = [30, 38, 35, 47, 54, 52, 65, 70, 66, 82, 91, 98];
+
+        let config;
+        if (type === 'doughnut') {
+          config = {
+            type: 'doughnut',
+            data: {
+              labels: ['Q1 Revenue', 'Q2 Revenue', 'Q3 Revenue', 'Q4 Revenue'],
+              datasets: [{
+                data: [141, 203, 263, 351],
+                backgroundColor: [
+                  `rgba(${tokens.primaryRgb}, 0.95)`,
+                  `rgba(${tokens.primaryRgb}, 0.72)`,
+                  `rgba(${tokens.primaryRgb}, 0.48)`,
+                  `rgba(${tokens.primaryRgb}, 0.25)`
+                ],
+                borderWidth: 0
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              cutout: '64%',
+              plugins: {
+                legend: { position: 'bottom', labels: { color: tokens.text, usePointStyle: true } }
+              }
+            }
+          };
+        } else {
+          const gradient = ctx.createLinearGradient(0, 0, 0, 280);
+          gradient.addColorStop(0, `rgba(${tokens.primaryRgb}, 0.28)`);
+          gradient.addColorStop(1, `rgba(${tokens.primaryRgb}, 0.01)`);
+
+          config = {
+            type: type,
+            data: {
+              labels,
+              datasets: [
+                {
+                  label: 'Revenue ($k)',
+                  data: revenueData,
+                  borderColor: tokens.primary,
+                  backgroundColor: type === 'line' ? gradient : tokens.primary,
+                  borderWidth: type === 'line' ? 2.5 : 0,
+                  borderRadius: type === 'bar' ? 6 : 0,
+                  fill: type === 'line',
+                  tension: 0.4,
+                  pointRadius: 3,
+                  pointHoverRadius: 5
+                },
+                {
+                  label: 'Traffic (k)',
+                  data: trafficData,
+                  borderColor: tokens.accent,
+                  backgroundColor: type === 'line' ? 'transparent' : `rgba(${tokens.primaryRgb}, 0.35)`,
+                  borderWidth: type === 'line' ? 2 : 0,
+                  borderDash: type === 'line' ? [5, 5] : [],
+                  borderRadius: type === 'bar' ? 6 : 0,
+                  tension: 0.4,
+                  pointRadius: 2
+                }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              interaction: { mode: 'index', intersect: false },
+              plugins: {
+                legend: { position: 'top', align: 'end', labels: { color: tokens.text, usePointStyle: true, boxWidth: 8 } }
+              },
+              scales: {
+                x: {
+                  grid: { display: false },
+                  ticks: { color: tokens.text }
+                },
+                y: {
+                  grid: { color: tokens.grid },
+                  ticks: { color: tokens.text }
+                }
+              }
+            }
+          };
+        }
+
+        revenueChartInstance = new Chart(ctx, config);
+      }
+
+      function buildCategoryChart() {
+        const canvas = document.getElementById('categoryChart');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        const tokens = getThemeTokens();
+
+        if (categoryChartInstance) {
+          categoryChartInstance.destroy();
+        }
+
+        categoryChartInstance = new Chart(ctx, {
+          type: 'doughnut',
+          data: {
+            labels: ['SaaS Subscriptions', 'Enterprise', 'Add-ons', 'API Usage'],
+            datasets: [{
+              data: [42, 28, 18, 12],
+              backgroundColor: [
+                tokens.primary,
+                `rgba(${tokens.primaryRgb}, 0.72)`,
+                `rgba(${tokens.primaryRgb}, 0.45)`,
+                `rgba(${tokens.primaryRgb}, 0.22)`
+              ],
+              borderWidth: 0
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '68%',
+            plugins: {
+              legend: { position: 'bottom', labels: { color: tokens.text, usePointStyle: true, padding: 14 } }
+            }
+          }
+        });
+      }
+
+      function refreshAllCharts() {
+        buildRevenueChart(currentChartType);
+        buildCategoryChart();
+      }
+
+      /* =====================================================================
+         4. THEME MODE & PRESET SWITCHING
+         ===================================================================== */
+      function applyMode(mode) {
+        document.documentElement.setAttribute('data-bs-theme', mode);
+        localStorage.setItem(STORAGE_MODE_KEY, mode);
+        const icon = document.getElementById('themeModeIcon');
+        if (icon) {
+          icon.className = mode === 'dark' ? 'bi bi-sun-fill' : 'bi bi-moon-stars-fill';
+        }
+        refreshAllCharts();
+      }
+
+      function applyPreset(preset, presetName) {
+        document.documentElement.setAttribute('data-pure-theme', preset);
+        localStorage.setItem(STORAGE_PRESET_KEY, preset);
+
+        document.querySelectorAll('#themePresetList .theme-swatch-btn').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.preset === preset);
+        });
+
+        const label = document.getElementById('activePresetLabel');
+        if (label && presetName) {
+          label.textContent = presetName;
+        }
+        refreshAllCharts();
+      }
+
+      /* =====================================================================
+         5. ORDERS TABLE (FILTER, SORT, PAGINATION)
+         ===================================================================== */
+      function getStatusBadgeClass(status) {
+        switch (status) {
+          case 'Completed': return 'bg-success-subtle text-success';
+          case 'Processing': return 'pure-badge-primary-soft';
+          case 'Pending': return 'bg-warning-subtle text-warning-emphasis';
+          case 'Cancelled': return 'bg-danger-subtle text-danger';
+          default: return 'bg-secondary-subtle text-secondary';
+        }
+      }
+
+      function getFilteredAndSortedOrders() {
+        const tableQuery = (document.getElementById('tableSearchInput')?.value || '').trim().toLowerCase();
+        const globalQuery = (
+          document.getElementById('globalSearchInput')?.value ||
+          document.getElementById('mobileGlobalSearchInput')?.value ||
+          ''
+        ).trim().toLowerCase();
+        const query = tableQuery || globalQuery;
+        const statusFilter = document.getElementById('statusFilterSelect')?.value || 'all';
+
+        return ordersData
+          .filter((order) => {
+            const matchesStatus = statusFilter === 'all' || order.status === statusFilter;
+            const matchesQuery = !query ||
+              order.id.toLowerCase().includes(query) ||
+              order.customer.toLowerCase().includes(query) ||
+              order.product.toLowerCase().includes(query) ||
+              order.status.toLowerCase().includes(query);
+            return matchesStatus && matchesQuery;
+          })
+          .sort((a, b) => {
+            let valA = a[sortColumn];
+            let valB = b[sortColumn];
+            if (typeof valA === 'string') valA = valA.toLowerCase();
+            if (typeof valB === 'string') valB = valB.toLowerCase();
+            if (valA < valB) return sortDirection === 'asc' ? -1 : 1;
+            if (valA > valB) return sortDirection === 'asc' ? 1 : -1;
+            return 0;
+          });
+      }
+
+      function renderOrdersTable() {
+        const tbody = document.getElementById('ordersTableBody');
+        const info = document.getElementById('paginationInfo');
+        const pagination = document.getElementById('paginationControls');
+        if (!tbody || !info || !pagination) return;
+
+        const filtered = getFilteredAndSortedOrders();
+        const total = filtered.length;
+        const totalPages = Math.max(1, Math.ceil(total / rowsPerPage));
+        if (currentPage > totalPages) currentPage = totalPages;
+
+        const startIdx = (currentPage - 1) * rowsPerPage;
+        const pageItems = filtered.slice(startIdx, startIdx + rowsPerPage);
+
+        if (pageItems.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-secondary">No matching orders found.</td></tr>';
+        } else {
+          tbody.innerHTML = pageItems.map((order) => `
+            <tr>
+              <td class="ps-4 fw-semibold text-primary">#${order.id}</td>
+              <td>${order.customer}</td>
+              <td class="text-secondary">${order.product}</td>
+              <td class="text-secondary small">${order.date}</td>
+              <td class="fw-semibold">$${order.amount.toFixed(2)}</td>
+              <td><span class="badge rounded-pill ${getStatusBadgeClass(order.status)}">${order.status}</span></td>
+              <td class="text-end pe-4">
+                <div class="dropdown">
+                  <button class="btn btn-sm btn-link text-secondary p-1" type="button" data-bs-toggle="dropdown" aria-label="Row actions">
+                    <i class="bi bi-three-dots-vertical"></i>
+                  </button>
+                  <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                    <li><button class="dropdown-item small" onclick="window.pureDeleteOrder('${order.id}')"><i class="bi bi-trash me-2 text-danger"></i>Delete</button></li>
+                  </ul>
+                </div>
+              </td>
+            </tr>
+          `).join('');
+        }
+
+        const showStart = total === 0 ? 0 : startIdx + 1;
+        const showEnd = Math.min(startIdx + rowsPerPage, total);
+        info.textContent = `Showing ${showStart}–${showEnd} of ${total} orders`;
+
+        // Build Pagination (First, Prev, 1..N, Next, Last)
+        let html = '';
+        html += `<li class="page-item ${currentPage === 1 ? 'disabled' : ''}"><button class="page-link" data-page="1" title="First">&laquo;</button></li>`;
+        html += `<li class="page-item ${currentPage === 1 ? 'disabled' : ''}"><button class="page-link" data-page="${currentPage - 1}" title="Previous">&lsaquo;</button></li>`;
+        for (let p = 1; p <= totalPages; p++) {
+          html += `<li class="page-item ${p === currentPage ? 'active' : ''}"><button class="page-link" data-page="${p}">${p}</button></li>`;
+        }
+        html += `<li class="page-item ${currentPage === totalPages ? 'disabled' : ''}"><button class="page-link" data-page="${currentPage + 1}" title="Next">&rsaquo;</button></li>`;
+        html += `<li class="page-item ${currentPage === totalPages ? 'disabled' : ''}"><button class="page-link" data-page="${totalPages}" title="Last">&raquo;</button></li>`;
+        pagination.innerHTML = html;
+      }
+
+      window.pureDeleteOrder = function (id) {
+        const idx = ordersData.findIndex((o) => o.id === id);
+        if (idx !== -1) {
+          ordersData.splice(idx, 1);
+          renderOrdersTable();
+          showToast(`Order #${id} deleted.`);
+        }
+      };
+
+      /* =====================================================================
+         6. EVENT LISTENERS & INIT
+         ===================================================================== */
+      document.addEventListener('DOMContentLoaded', () => {
+        // Restore persisted theme state
+        const savedMode = localStorage.getItem(STORAGE_MODE_KEY) || 'light';
+        const savedPreset = localStorage.getItem(STORAGE_PRESET_KEY) || 'indigo';
+        const activeBtn = document.querySelector(`#themePresetList [data-preset="${savedPreset}"]`);
+
+        applyMode(savedMode);
+        applyPreset(savedPreset, activeBtn ? activeBtn.dataset.name : 'Indigo');
+
+        // Mode toggle button
+        document.getElementById('themeModeToggle')?.addEventListener('click', () => {
+          const current = document.documentElement.getAttribute('data-bs-theme');
+          applyMode(current === 'dark' ? 'light' : 'dark');
+        });
+
+        // Theme preset buttons
+        document.querySelectorAll('#themePresetList .theme-swatch-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            applyPreset(btn.dataset.preset, btn.dataset.name);
+            showToast(`Theme switched to ${btn.dataset.name}`);
+          });
+        });
+
+        // Chart type switcher
+        document.querySelectorAll('#chartTypeSwitcher button').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            currentChartType = btn.dataset.type;
+            document.querySelectorAll('#chartTypeSwitcher button').forEach((b) => {
+              const isActive = b === btn;
+              b.classList.toggle('btn-primary', isActive);
+              b.classList.toggle('active', isActive);
+              b.classList.toggle('btn-outline-primary', !isActive);
+            });
+            buildRevenueChart(currentChartType);
+          });
+        });
+
+        // Sync desktop and mobile global search inputs
+        const desktopSearch = document.getElementById('globalSearchInput');
+        const mobileSearch = document.getElementById('mobileGlobalSearchInput');
+        desktopSearch?.addEventListener('input', () => {
+          if (mobileSearch && mobileSearch.value !== desktopSearch.value) {
+            mobileSearch.value = desktopSearch.value;
+          }
+          currentPage = 1;
+          renderOrdersTable();
+        });
+        mobileSearch?.addEventListener('input', () => {
+          if (desktopSearch && desktopSearch.value !== mobileSearch.value) {
+            desktopSearch.value = mobileSearch.value;
+          }
+          currentPage = 1;
+          renderOrdersTable();
+        });
+
+        // Search & Filter listeners
+        ['tableSearchInput', 'statusFilterSelect'].forEach((id) => {
+          document.getElementById(id)?.addEventListener('input', () => {
+            currentPage = 1;
+            renderOrdersTable();
+          });
+        });
+
+        // Column Sorting
+        document.querySelectorAll('.sortable-th').forEach((th) => {
+          th.addEventListener('click', () => {
+            const col = th.dataset.sort;
+            if (sortColumn === col) {
+              sortDirection = sortDirection === 'asc' ? 'desc' : 'asc';
+            } else {
+              sortColumn = col;
+              sortDirection = 'asc';
+            }
+            renderOrdersTable();
+          });
+        });
+
+        // Pagination click delegation
+        document.getElementById('paginationControls')?.addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-page]');
+          if (!btn || btn.closest('.disabled')) return;
+          currentPage = parseInt(btn.dataset.page, 10);
+          renderOrdersTable();
+        });
+
+        // Add Order Modal form submission
+        document.getElementById('addOrderForm')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const form = e.currentTarget;
+          if (!form.checkValidity()) {
+            form.classList.add('was-validated');
+            return;
+          }
+          const newId = `APX-${1043 + ordersData.length}`;
+          ordersData.unshift({
+            id: newId,
+            customer: document.getElementById('orderCustomer').value.trim(),
+            product: document.getElementById('orderProduct').value,
+            date: new Date().toISOString().slice(0, 10),
+            amount: parseFloat(document.getElementById('orderAmount').value),
+            status: document.getElementById('orderStatus').value
+          });
+          currentPage = 1;
+          renderOrdersTable();
+          form.reset();
+          form.classList.remove('was-validated');
+          bootstrap.Modal.getInstance(document.getElementById('addOrderModal'))?.hide();
+          showToast(`Order #${newId} created successfully.`);
+        });
+
+        // Export CSV notification
+        document.getElementById('exportCsvBtn')?.addEventListener('click', () => {
+          showToast('Exported current orders view.');
+        });
+
+        // Sign Out confirmation
+        document.getElementById('confirmSignOutBtn')?.addEventListener('click', () => {
+          bootstrap.Modal.getInstance(document.getElementById('signOutModal'))?.hide();
+          showToast('You have been signed out successfully.');
+        });
+
+        // Initial table render
+        renderOrdersTable();
+      });
+    })();
+  </script>
+</body>
+</html>
